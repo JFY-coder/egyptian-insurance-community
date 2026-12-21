@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --color-navy-950: #061529;
+  --color-navy-900: #0b2545;
+  --color-navy-800: #13315c;
+  --color-navy-700: #1b4379;
+  --color-navy-600: #265999;
+
+  --color-gold-50: #fdf9eb;
+  --color-gold-100: #f9efc8;
+  --color-gold-500: #c59b27;
+  --color-gold-600: #a67f1a;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  [dir='rtl'] body {
+    line-height: 1.75;
+  }
+
+  [dir='ltr'] body {
+    line-height: 1.6;
+  }
+}
+
+/* Subtle geometric pattern inspired by architectural heritage */
+.bg-community-pattern {
+  background-color: #0b2545;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(13, 148, 136, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(197, 155, 39, 0.16) 0%, transparent 42%),
+    linear-gradient(135deg, #061529 0%, #0b2545 55%, #13315c 100%);
+}
+
+/* Branded loader & 404 animations */
+@keyframes eic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eic-pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.15;
+  }
+}
+@keyframes eic-check {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes eic-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.eic-loader-spin {
+  animation: eic-spin 1.1s linear infinite;
+}
+.eic-loader-pulse {
+  animation: eic-pulse 2s ease-in-out infinite;
+}
+.eic-loader-check {
+  animation: eic-check 1.4s ease-in-out infinite;
+}
+.eic-float {
+  animation: eic-float 3.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eic-loader-spin,
+  .eic-loader-pulse,
+  .eic-loader-check,
+  .eic-float {
+    animation: none;
+  }
+}
+
+/* Hide scrollbar for horizontal tab bar on small tablets while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

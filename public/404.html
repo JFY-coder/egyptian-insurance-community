@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مجتمع التأمين المصري</title>
+    <style>
+      body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b2545;background-image:radial-gradient(circle at 18% 22%,rgba(13,148,136,.25),transparent 45%),radial-gradient(circle at 85% 75%,rgba(197,155,39,.18),transparent 42%);font-family:Cairo,system-ui,sans-serif;color:#e2e8f0;font-weight:600;font-size:14px}
+      .ring{position:relative;width:80px;height:80px}
+      .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.15)}
+      .ring b{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#2dd4bf;border-inline-end-color:#fbbf24;animation:s 1.1s linear infinite}
+      
+      @keyframes s{to{transform:rotate(360deg)}}
+    </style>
+    <script>
+      // GitHub Pages SPA fallback redirect (the React app renders the styled 404 page)
+      var pathSegmentsToKeep = window.location.hostname.endsWith('github.io') ? 1 : 0;
+      var l = window.location;
+      l.replace(
+        l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          l.pathname
+            .split('/')
+            .slice(0, 1 + pathSegmentsToKeep)
+            .join('/') +
+          '/?/' +
+          l.pathname
+            .slice(1)
+            .split('/')
+            .slice(pathSegmentsToKeep)
+            .join('/')
+            .replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash
+      );
+    </script>
+  </head>
+  <body>
+    <div class="ring"><i></i><b></b>
+      <img src="./logo.jpg" alt="" style="position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;background:#fff;border-radius:50%;padding:4px;box-sizing:border-box" />
+    </div>
+    <span>جاري التحويل...</span>
+  </body>
+</html>
