@@ -203,6 +203,32 @@ export async function toggleEventSeatRegistration(userId, eventId, currentlyRegi
   return { registered: !error, error };
 }
 
+export async function setEventClosedState(eventId, isClosed) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: new Error('SUPABASE_NOT_CONFIGURED') };
+  }
+
+  const { error } = await supabase
+    .from('events')
+    .update({ is_closed: Boolean(isClosed) })
+    .eq('id', Number(eventId));
+
+  return { error };
+}
+
+export async function deleteEventById(eventId) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: new Error('SUPABASE_NOT_CONFIGURED') };
+  }
+
+  const { error } = await supabase
+    .from('events')
+    .delete()
+    .eq('id', Number(eventId));
+
+  return { error };
+}
+
 export async function setEventCancelledState(eventId, isCancelled) {
   if (!isSupabaseConfigured || !supabase) {
     return { error: new Error('SUPABASE_NOT_CONFIGURED') };

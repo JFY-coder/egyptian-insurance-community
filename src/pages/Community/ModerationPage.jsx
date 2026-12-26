@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import {
+  CalendarDays,
   CheckCircle2,
   ExternalLink,
   Eye,
   EyeOff,
+  Flag,
+  Lock,
   ShieldAlert,
+  Trash2,
+  Unlock,
   XCircle,
 } from 'lucide-react';
 import {
@@ -14,6 +19,13 @@ import {
   moderatePost,
   resolveModerationReport,
 } from '../../features/community/communityService';
+import {
+  deleteEventById,
+  fetchEventsFeed,
+  formatEventSchedule,
+  reviewEventSubmission,
+  setEventClosedState,
+} from '../../features/events';
 import {
   formatPostTimestamp,
   getReportReasonLabel,
@@ -33,10 +45,13 @@ export function ModerationPage() {
   const { user, isLoading: authLoading, isModerator } = useAuth();
   const { lang } = useLanguage();
 
+  const [sectionView, setSectionView] = useState('reports'); // 'reports' | 'events'
   const [statusFilter, setStatusFilter] = useState('pending');
   const [reports, setReports] = useState([]);
+  const [eventsList, setEventsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+  const [confirmDeleteEventId, setConfirmDeleteEventId] = useState(null);
 
   const loadReports = useCallback(() => {
     setLoading(true);
@@ -46,11 +61,26 @@ export function ModerationPage() {
     });
   }, [statusFilter]);
 
+  const loadEventsModeration = useCallback(() => {
+    setLoading(true);
+    fetchEventsFeed({
+      includePast: true,
+      moderationView: 'public',
+      currentUserId: user?.id || null,
+    }).then(({ events }) => {
+      setEventsList(events);
+      setLoading(false);
+    });
+  }, [user?.id]);
+
   useEffect(() => {
-    if (isModerator) {
+    if (!isModerator) return;
+    if (sectionView === 'reports') {
       loadReports();
+    } else {
+      loadEventsModeration();
     }
-  }, [isModerator, loadReports]);
+  }, [isModerator, sectionView, loadReports, loadEventsModeration]);
 
   if (!authLoading && !isModerator) {
     return <Navigate to="/" replace />;
@@ -97,48 +127,252 @@ export function ModerationPage() {
     loadReports();
   };
 
+  const handleEventApproveReject = async (eventId, status) => {
+    if (!user?.id) return;
+    setBusyId(`ev-${eventId}`);
+    await reviewEventSubmission(eventId, user.id, status);
+    setBusyId(null);
+    loadEventsModeration();
+  };
+
+  const handleEventToggleClose = async (ev) => {
+    setBusyId(`ev-${ev.id}`);
+    await setEventClosedState(ev.id, !ev.is_closed);
+    setBusyId(null);
+    loadEventsModeration();
+  };
+
+  const handleEventDelete = async (eventId) => {
+    setBusyId(`ev-${eventId}`);
+    await deleteEventById(eventId);
+    setBusyId(null);
+    setConfirmDeleteEventId(null);
+    loadEventsModeration();
+  };
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
-      <div className="bg-white rounded-2xl p-6 ring-1 ring-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <Badge variant="amber">
-            <ShieldAlert className="w-3.5 h-3.5" />
-            {lang === 'ar' ? 'الإشراف وحماية المجتمع' : 'Community Moderation'}
-          </Badge>
-          <h1 className="font-display font-bold text-2xl text-navy-900">
-            {lang === 'ar'
-              ? 'لوحة مراجعة البلاغات والمحتوى'
-              : 'Content Reports & Moderation Queue'}
-          </h1>
-          <p className="text-sm text-slate-600">
-            {lang === 'ar'
-              ? 'مراجعة بلاغات الأعضاء، إخفاء المحتوى المخالف أو السري، وإدارة جودة الحوار المهني.'
-              : 'Review member reports, hide inappropriate or confidential posts/comments, and maintain community standards.'}
-          </p>
-        </div>
+      <div className="bg-white rounded-2xl p-6 ring-1 ring-slate-200/80 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <Badge variant="amber">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              {lang === 'ar' ? 'الإشراف وحماية المجتمع' : 'Community Moderation'}
+            </Badge>
+            <h1 className="font-display font-bold text-2xl text-navy-900">
+              {lang === 'ar'
+                ? 'لوحة الإشراف ومراجعة المحتوى والفعاليات'
+                : 'Content & Events Moderation Hub'}
+            </h1>
+            <p className="text-sm text-slate-600">
+              {lang === 'ar'
+                ? 'مراجعة البلاغات، اعتماد الفعاليات، وإغلاق أو حذف الفعاليات عند الحاجة.'
+                : 'Review member reports, approve events, and close or delete events.'}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {STATUS_TABS.map((tab) => (
+          <div className="flex items-center gap-2">
             <button
-              key={tab.value}
               type="button"
-              onClick={() => setStatusFilter(tab.value)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                statusFilter === tab.value
+              onClick={() => setSectionView('reports')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                sectionView === 'reports'
                   ? 'bg-navy-900 text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              {tab[lang]}
+              <Flag className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'بلاغات المحتوى' : 'Content Reports'}</span>
             </button>
-          ))}
+
+            <button
+              type="button"
+              onClick={() => setSectionView('events')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                sectionView === 'events'
+                  ? 'bg-navy-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'إشراف الفعاليات' : 'Events Moderation'}</span>
+            </button>
+          </div>
         </div>
+
+        {sectionView === 'reports' && (
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => setStatusFilter(tab.value)}
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  statusFilter === tab.value
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {tab[lang]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {loading ? (
         <div className="py-16 text-center text-sm text-slate-500">
-          {lang === 'ar' ? 'جاري تحميل قائمة البلاغات...' : 'Loading moderation queue...'}
+          {lang === 'ar' ? 'جاري تحميل بيانات الإشراف...' : 'Loading moderation data...'}
         </div>
+      ) : sectionView === 'events' ? (
+        /* EVENTS MODERATION LIST */
+        eventsList.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 ring-1 ring-slate-200/80 text-center space-y-2">
+            <CalendarDays className="w-10 h-10 text-slate-300 mx-auto" />
+            <h2 className="font-display font-bold text-lg text-navy-900">
+              {lang === 'ar' ? 'لا توجد فعاليات مسجلة حالياً' : 'No events found'}
+            </h2>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {eventsList.map((ev) => {
+              const schedule = formatEventSchedule(ev.starts_at, ev.ends_at, lang);
+              const isBusy = busyId === `ev-${ev.id}`;
+
+              return (
+                <div
+                  key={ev.id}
+                  className="bg-white rounded-2xl p-5 sm:p-6 ring-1 ring-slate-200/85 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge
+                        variant={
+                          ev.moderation_status === 'approved'
+                            ? 'emerald'
+                            : ev.moderation_status === 'pending_approval'
+                            ? 'amber'
+                            : 'slate'
+                        }
+                      >
+                        {ev.moderation_status === 'approved'
+                          ? lang === 'ar'
+                            ? 'معتمدة'
+                            : 'Approved'
+                          : ev.moderation_status === 'pending_approval'
+                          ? lang === 'ar'
+                            ? 'بانتظار الاعتماد'
+                            : 'Pending Approval'
+                          : lang === 'ar'
+                          ? 'مرفوضة'
+                          : 'Rejected'}
+                      </Badge>
+
+                      {ev.is_closed && (
+                        <Badge variant="slate">
+                          {lang === 'ar' ? 'مغلقة' : 'Closed'}
+                        </Badge>
+                      )}
+                      {ev.is_cancelled && (
+                        <Badge variant="slate">
+                          {lang === 'ar' ? 'ملغاة' : 'Cancelled'}
+                        </Badge>
+                      )}
+                    </div>
+
+                    <h3 dir="auto" className="font-display font-bold text-base text-navy-900">
+                      {ev.title}
+                    </h3>
+
+                    <p className="text-xs text-slate-500">
+                      {ev.organizer_name} • {schedule.fullText} •{' '}
+                      {lang === 'ar'
+                        ? `${ev.attendees_count || 0} مسجل`
+                        : `${ev.attendees_count || 0} registered`}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
+                    {ev.moderation_status === 'pending_approval' && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleEventApproveReject(ev.id, 'approved')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'ar' ? 'اعتماد' : 'Approve'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleEventApproveReject(ev.id, 'rejected')}
+                          className="inline-flex items-center gap-1 rounded-xl border border-amber-300 text-amber-900 hover:bg-amber-50 px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>{lang === 'ar' ? 'رفض' : 'Reject'}</span>
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleEventToggleClose(ev)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-navy-900 px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {ev.is_closed ? (
+                        <>
+                          <Unlock className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>{lang === 'ar' ? 'إعادة فتح' : 'Reopen'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5 text-slate-600" />
+                          <span>{lang === 'ar' ? 'إغلاق الفعالية' : 'Close Event'}</span>
+                        </>
+                      )}
+                    </button>
+
+                    {confirmDeleteEventId === ev.id ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 border border-red-200 px-3 py-1.5 text-xs">
+                        <span className="text-red-800 font-medium">
+                          {lang === 'ar' ? 'تأكيد الحذف؟' : 'Delete?'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleEventDelete(ev.id)}
+                          className="font-bold text-red-700 hover:underline cursor-pointer"
+                        >
+                          {lang === 'ar' ? 'نعم' : 'Yes'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteEventId(null)}
+                          className="text-slate-600 hover:underline cursor-pointer"
+                        >
+                          {lang === 'ar' ? 'لا' : 'No'}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteEventId(ev.id)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{lang === 'ar' ? 'حذف الفعالية' : 'Delete'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
       ) : reports.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 ring-1 ring-slate-200/80 text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
@@ -227,7 +461,6 @@ export function ModerationPage() {
                   </p>
                 )}
 
-                {/* Target Preview */}
                 <div className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-500">
@@ -262,7 +495,6 @@ export function ModerationPage() {
                   )}
                 </div>
 
-                {/* Moderator Actions */}
                 <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-slate-100">
                   <div>
                     {targetLink && (

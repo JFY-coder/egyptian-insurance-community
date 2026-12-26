@@ -14,6 +14,7 @@ import {
   Search,
   ShieldAlert,
   Ticket,
+  Trash2,
   Users,
   Video,
   X,
@@ -23,12 +24,14 @@ import {
   ATTENDANCE_MODES,
   EVENT_TYPES,
   createEventSubmission,
+  deleteEventById,
   fetchEventsFeed,
   formatEventSchedule,
   getEventOptionLabel,
   isEventEnded,
   reviewEventSubmission,
   setEventCancelledState,
+  setEventClosedState,
   toggleEventSeatRegistration,
 } from '../../features/events';
 import {
@@ -83,6 +86,7 @@ export function EventsPage() {
   const [registeredIds, setRegisteredIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [busyEventId, setBusyEventId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(INITIAL_EVENT_FORM);
@@ -163,6 +167,32 @@ export function EventsPage() {
 
   const handleToggleCancelled = async (event) => {
     await setEventCancelledState(event.id, !event.is_cancelled);
+    loadFeed();
+  };
+
+  const handleToggleClosed = async (event) => {
+    setBusyEventId(event.id);
+    const { error } = await setEventClosedState(event.id, !event.is_closed);
+    setBusyEventId(null);
+    if (!error) loadFeed();
+  };
+
+  const handleDeleteEvent = async (eventId) => {
+    setBusyEventId(eventId);
+    const { error } = await deleteEventById(eventId);
+    setBusyEventId(null);
+    setConfirmDeleteId(null);
+    if (error) {
+      setBannerNotice({ type: 'error', text: error.message });
+      return;
+    }
+    setBannerNotice({
+      type: 'success',
+      text:
+        lang === 'ar'
+          ? 'تم حذف الفعالية نهائياً.'
+          : 'Event has been permanently deleted.',
+    });
     loadFeed();
   };
 
@@ -518,7 +548,7 @@ export function EventsPage() {
                 <article
                   key={ev.id}
                   className={`bg-white rounded-2xl p-5 sm:p-6 ring-1 transition-all flex flex-col lg:flex-row gap-5 justify-between ${
-                    ev.is_cancelled || ended
+                    ev.is_cancelled || ev.is_closed || ended
                       ? 'ring-slate-200 opacity-75 bg-slate-50/70'
                       : ev.moderation_status === 'pending_approval'
                       ? 'ring-amber-300 bg-amber-50/20'
@@ -559,7 +589,12 @@ export function EventsPage() {
                             {lang === 'ar' ? 'ملغاة' : 'Cancelled'}
                           </Badge>
                         )}
-                        {!ev.is_cancelled && ended && (
+                        {!ev.is_cancelled && ev.is_closed && (
+                          <Badge variant="slate">
+                            {lang === 'ar' ? 'مغلقة / انتهى التسجيل' : 'Closed'}
+                          </Badge>
+                        )}
+                        {!ev.is_cancelled && !ev.is_closed && ended && (
                           <Badge variant="slate">
                             {lang === 'ar' ? 'انتهت الفعالية' : 'Ended'}
                           </Badge>
@@ -647,6 +682,7 @@ export function EventsPage() {
                     <div className="space-y-2">
                       {ev.moderation_status === 'approved' &&
                         !ev.is_cancelled &&
+                        !ev.is_closed &&
                         !ended && (
                           <>
                             {!isAuthenticated ? (
@@ -729,6 +765,17 @@ export function EventsPage() {
                           </>
                         )}
 
+                      {ev.moderation_status === 'approved' &&
+                        !ev.is_cancelled &&
+                        ev.is_closed &&
+                        !ended && (
+                          <div className="w-full rounded-xl bg-slate-200/80 text-slate-600 py-2.5 px-4 text-xs font-semibold text-center">
+                            {lang === 'ar'
+                              ? 'تم إغلاق التسجيل في هذه الفعالية'
+                              : 'Registration Closed'}
+                          </div>
+                        )}
+
                       {/* Organizer & Staff Controls */}
                       {(isOwner || isModerator) && (
                         <div className="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
@@ -756,17 +803,67 @@ export function EventsPage() {
 
                           <button
                             type="button"
-                            onClick={() => handleToggleCancelled(ev)}
-                            className="w-full rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer"
+                            disabled={busyEventId === ev.id}
+                            onClick={() => handleToggleClosed(ev)}
+                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 py-1.5 text-xs font-semibold text-navy-900 cursor-pointer disabled:opacity-60"
                           >
-                            {ev.is_cancelled
-                              ? lang === 'ar'
-                                ? 'إعادة تفعيل الفعالية'
-                                : 'Reactivate Event'
-                              : lang === 'ar'
-                              ? 'إلغاء الفعالية'
-                              : 'Mark Cancelled'}
+                            <Lock className="w-3.5 h-3.5 text-slate-600" />
+                            <span>
+                              {ev.is_closed
+                                ? lang === 'ar'
+                                  ? 'إعادة فتح الفعالية'
+                                  : 'Reopen Event'
+                                : lang === 'ar'
+                                ? 'إغلاق الفعالية'
+                                : 'Close Event'}
+                            </span>
                           </button>
+
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCancelled(ev)}
+                              className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer"
+                            >
+                              {ev.is_cancelled
+                                ? lang === 'ar'
+                                  ? 'إعادة تفعيل'
+                                  : 'Reactivate'
+                                : lang === 'ar'
+                                ? 'إلغاء الفعالية'
+                                : 'Cancel'}
+                            </button>
+
+                            {confirmDeleteId === ev.id ? (
+                              <div className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 border border-red-200 py-1.5 px-2 text-xs">
+                                <button
+                                  type="button"
+                                  disabled={busyEventId === ev.id}
+                                  onClick={() => handleDeleteEvent(ev.id)}
+                                  className="font-bold text-red-700 hover:underline cursor-pointer"
+                                >
+                                  {lang === 'ar' ? 'تأكيد' : 'Yes'}
+                                </button>
+                                <span className="text-slate-300">|</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="text-slate-600 hover:underline cursor-pointer"
+                                >
+                                  {lang === 'ar' ? 'تراجع' : 'No'}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(ev.id)}
+                                className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 py-1.5 text-xs font-semibold cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>{lang === 'ar' ? 'حذف' : 'Delete'}</span>
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
