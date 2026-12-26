@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="مجتمع التأمين المصري — المنصة المهنية المفتوحة للعاملين والدارسين والمهتمين بقطاع التأمين في مصر"
+    />
+    <title>مجتمع التأمين المصري | Egyptian Insurance Community</title>
+    <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+    <link rel="apple-touch-icon" href="./logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // GitHub Pages SPA redirect handler (pairs with public/404.html)
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(
+            null,
+            null,
+            l.pathname.slice(0, -1) + decoded + l.hash
+          );
+        }
+      })(window.location);
+    </script>
+    <style>
+      #eic-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f8fafc;font-family:Cairo,system-ui,sans-serif;color:#64748b;font-weight:600;font-size:14px}
+      #eic-boot .ring{position:relative;width:80px;height:80px}
+      #eic-boot .ring i{position:absolute;inset:0;border-radius:50%;border:3px solid #e2e8f0}
+      #eic-boot .ring b{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#0d9488;border-inline-end-color:#fbbf24;animation:eicb 1.1s linear infinite}
+      
+      @keyframes eicb{to{transform:rotate(360deg)}}
+    </style>
+    <script type="module" crossorigin src="/egyptian-insurance-community/assets/index-dsLeFy00.js"></script>
+    <link rel="modulepreload" crossorigin href="/egyptian-insurance-community/assets/react-vendor-DYoU4PCf.js">
+    <link rel="modulepreload" crossorigin href="/egyptian-insurance-community/assets/supabase-vendor-BrMsc3Or.js">
+    <link rel="stylesheet" crossorigin href="/egyptian-insurance-community/assets/index-S-lSZ_GJ.css">
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-600 selection:text-white">
+    <div id="root">
+      <div id="eic-boot" role="status">
+        <div class="ring"><i></i><b></b>
+          <img src="./logo.jpg" alt="" style="position:absolute;inset:18%;width:64%;height:64%;object-fit:contain" />
+        </div>
+        <span>جاري التحميل...</span>
+      </div>
+    </div>
+  </body>
+</html>
