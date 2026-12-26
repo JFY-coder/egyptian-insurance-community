@@ -17,6 +17,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../hooks/useLanguage';
 import { INSURANCE_SPECIALTIES } from '../../utils/navigation';
 import { formatAuthError } from './authErrors';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function RegisterPage() {
   const { signUp } = useAuth();
@@ -135,6 +136,8 @@ export function RegisterPage() {
               <p>{errorMsg}</p>
             </div>
           )}
+
+          <GoogleSignInButton onError={setErrorMsg} />
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>

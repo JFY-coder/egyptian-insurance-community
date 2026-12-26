@@ -7,6 +7,12 @@ export function formatAuthError(error, lang = 'ar') {
       : 'Supabase is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file to enable live authentication.';
   }
 
+  if (message.toLowerCase().includes('provider is not enabled')) {
+    return lang === 'ar'
+      ? 'تسجيل الدخول عبر Google غير مفعّل بعد في إعدادات مشروع Supabase (Authentication → Providers → Google).'
+      : 'Google Sign-In is not enabled yet in your Supabase project settings (Authentication → Providers → Google).';
+  }
+
   if (message.toLowerCase().includes('invalid login credentials')) {
     return lang === 'ar'
       ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'

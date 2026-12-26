@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, LogIn, Mail, Shi
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../hooks/useLanguage';
 import { formatAuthError } from './authErrors';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function LoginPage() {
   const { signIn } = useAuth();
@@ -105,6 +106,8 @@ export function LoginPage() {
               </div>
             </div>
           )}
+
+          <GoogleSignInButton redirectPath={redirectTo} onError={setErrorMsg} />
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>

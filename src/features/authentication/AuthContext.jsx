@@ -179,6 +179,26 @@ export function AuthProvider({ children }) {
     [ensureConfigured]
   );
 
+  const signInWithGoogle = useCallback(
+    async (redirectPath = '') => {
+      const check = ensureConfigured();
+      if (!check.ok) return { data: null, error: check.error };
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: getAuthRedirectUrl(redirectPath),
+          queryParams: {
+            prompt: 'select_account',
+          },
+        },
+      });
+
+      return { data, error };
+    },
+    [ensureConfigured]
+  );
+
   const signOut = useCallback(async () => {
     const check = ensureConfigured();
     if (!check.ok) return { error: check.error };
@@ -243,9 +263,15 @@ export function AuthProvider({ children }) {
   const displayName =
     profile?.display_name ||
     user?.user_metadata?.display_name ||
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
     user?.email?.split('@')[0] ||
     '';
-  const avatarUrl = profile?.avatar_url || '';
+  const avatarUrl =
+    profile?.avatar_url ||
+    user?.user_metadata?.avatar_url ||
+    user?.user_metadata?.picture ||
+    '';
   const isAdmin = roles.includes('admin');
   const isModerator = isAdmin || roles.includes('moderator');
   const canPublishLearning = isModerator || roles.includes('contributor');
@@ -271,6 +297,7 @@ export function AuthProvider({ children }) {
       refreshProfile,
       signUp,
       signIn,
+      signInWithGoogle,
       signOut,
       resendVerificationEmail,
       requestPasswordReset,
@@ -295,6 +322,7 @@ export function AuthProvider({ children }) {
       refreshProfile,
       signUp,
       signIn,
+      signInWithGoogle,
       signOut,
       resendVerificationEmail,
       requestPasswordReset,
