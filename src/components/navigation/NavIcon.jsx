@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  CalendarDays,
   GraduationCap,
   Home,
   MessageSquare,
@@ -15,6 +16,7 @@ export const ICON_MAP = {
   Briefcase,
   GraduationCap,
   ShieldCheck,
+  CalendarDays,
   Sparkles,
 };
 

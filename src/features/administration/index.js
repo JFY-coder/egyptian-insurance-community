@@ -38,6 +38,8 @@ export const AUDIT_ACTION_LABELS = {
   report_dismissed: { ar: 'حفظ بلاغ دون مخالفة', en: 'Report Dismissed', badge: 'slate' },
   opportunity_approved: { ar: 'اعتماد فرصة وظيفية', en: 'Opportunity Approved', badge: 'blue' },
   opportunity_rejected: { ar: 'رفض فرصة وظيفية', en: 'Opportunity Rejected', badge: 'amber' },
+  event_approved: { ar: 'اعتماد فعالية متاحة', en: 'Event Approved', badge: 'teal' },
+  event_rejected: { ar: 'رفض فعالية مقترحة', en: 'Event Rejected', badge: 'amber' },
   announcement_created: { ar: 'نشر إعلان رسمي', en: 'Announcement Created', badge: 'teal' },
   announcement_activated: { ar: 'تفعيل إعلان رسمي', en: 'Announcement Activated', badge: 'emerald' },
   announcement_deactivated: { ar: 'إيقاف إعلان رسمي', en: 'Announcement Deactivated', badge: 'slate' },
@@ -201,6 +203,7 @@ export async function fetchAdminDashboardMetrics() {
         comments: 0,
         pendingReports: 0,
         pendingJobs: 0,
+        pendingEvents: 0,
         pendingVolunteers: 0,
         activeAnnouncements: 0,
       },
@@ -213,6 +216,7 @@ export async function fetchAdminDashboardMetrics() {
     commentsRes,
     reportsRes,
     jobsRes,
+    eventsRes,
     volunteersRes,
     annRes,
   ] = await Promise.all([
@@ -234,6 +238,10 @@ export async function fetchAdminDashboardMetrics() {
       .select('id', { count: 'exact', head: true })
       .eq('moderation_status', 'pending_approval'),
     supabase
+      .from('events')
+      .select('id', { count: 'exact', head: true })
+      .eq('moderation_status', 'pending_approval'),
+    supabase
       .from('team_members')
       .select('id', { count: 'exact', head: true })
       .eq('status', 'pending'),
@@ -250,6 +258,7 @@ export async function fetchAdminDashboardMetrics() {
       comments: commentsRes.count || 0,
       pendingReports: reportsRes.count || 0,
       pendingJobs: jobsRes.count || 0,
+      pendingEvents: eventsRes.count || 0,
       pendingVolunteers: volunteersRes.count || 0,
       activeAnnouncements: annRes.count || 0,
     },

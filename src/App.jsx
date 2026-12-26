@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { HomePage } from './pages/Home/HomePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
@@ -29,9 +29,9 @@ const InsuranceDiscussionPage = lazy(() =>
     default: m.InsuranceDiscussionPage,
   }))
 );
-const SixthSectionPage = lazy(() =>
-  import('./pages/SixthSection/SixthSectionPage').then((m) => ({
-    default: m.SixthSectionPage,
+const EventsPage = lazy(() =>
+  import('./pages/Events/EventsPage').then((m) => ({
+    default: m.EventsPage,
   }))
 );
 const MembersDirectoryPage = lazy(() =>
@@ -140,13 +140,14 @@ export default function App() {
             }
           />
           <Route
-            path="sixth-section"
+            path="events"
             element={
               <Suspense fallback={<RouteLoadingFallback />}>
-                <SixthSectionPage />
+                <EventsPage />
               </Suspense>
             }
           />
+          <Route path="sixth-section" element={<Navigate to="/events" replace />} />
 
           {/* Phase 2: Member Profiles & Directory */}
           <Route

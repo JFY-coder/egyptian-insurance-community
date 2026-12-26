@@ -4,6 +4,7 @@ import {
   Activity,
   AlertCircle,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   ExternalLink,
   FileText,
@@ -296,7 +297,7 @@ export function AdminDashboardPage() {
               </div>
 
               {/* Actionable Pending Queues */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <Link
                   to="/moderation"
                   className="bg-white rounded-2xl p-6 ring-1 ring-slate-200/85 hover:ring-amber-500/60 transition-all flex items-center justify-between gap-4"
@@ -358,6 +359,28 @@ export function AdminDashboardPage() {
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                     <Users className="w-5 h-5" />
+                  </div>
+                </Link>
+
+                <Link
+                  to="/events"
+                  className="bg-white rounded-2xl p-6 ring-1 ring-slate-200/85 hover:ring-teal-500/60 transition-all flex items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <span className="text-xs font-semibold text-teal-800">
+                      {lang === 'ar'
+                        ? 'فعاليات بانتظار الاعتماد'
+                        : 'Pending Event Approvals'}
+                    </span>
+                    <p className="font-display font-bold text-2xl text-navy-900">
+                      {metrics.pendingEvents}{' '}
+                      <span className="text-sm font-normal text-slate-500">
+                        {lang === 'ar' ? 'فعالية معلقة' : 'pending'}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <CalendarDays className="w-5 h-5" />
                   </div>
                 </Link>
               </div>

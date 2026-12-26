@@ -152,8 +152,8 @@ export function HomePage() {
             </h2>
             <p className="mt-1 text-sm sm:text-base text-slate-600">
               {lang === 'ar'
-                ? 'خمسة أقسام تخصصية معتمدة، مع الاحتفاظ بالقسم السادس مفتوحاً لحسم القرار المنتجى القادم.'
-                : 'Five core community pillars plus the reserved sixth navigation slot awaiting product confirmation.'}
+                ? 'ستة أقسام متكاملة تغطي النقاشات العامة والمتخصصة، العمل التطوعي، الوظائف، التعلم المهني، والفعاليات المتاحة.'
+                : 'Six integrated community pillars covering discussions, volunteering, careers, professional development, and live events.'}
             </p>
           </div>
         </div>
