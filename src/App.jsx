@@ -5,87 +5,92 @@ import { HomePage } from './pages/Home/HomePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
 import { BrandLoader } from './components/shared/BrandLoader';
 
-// Lazy-loaded feature pages for fast initial load on mobile & GitHub Pages
-const GeneralDiscussionPage = lazy(() =>
-  import('./pages/GeneralDiscussion/GeneralDiscussionPage').then((m) => ({
-    default: m.GeneralDiscussionPage,
-  }))
+// Resilient lazy loader: automatically reloads once when a new GitHub Pages deployment invalidates old chunk hashes
+function lazyPage(importer, exportName) {
+  return lazy(async () => {
+    const storageKey = `eic_chunk_retry:${window.location.pathname}`;
+    try {
+      const mod = await importer();
+      sessionStorage.removeItem(storageKey);
+      return { default: exportName ? mod[exportName] : mod.default };
+    } catch (error) {
+      const msg = String(error?.message || '');
+      const isChunkLoadError =
+        msg.includes('Failed to fetch dynamically imported module') ||
+        msg.includes('Importing a module script failed') ||
+        msg.includes('error loading dynamically imported module');
+
+      if (isChunkLoadError && !sessionStorage.getItem(storageKey)) {
+        sessionStorage.setItem(storageKey, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw error;
+    }
+  });
+}
+
+const GeneralDiscussionPage = lazyPage(
+  () => import('./pages/GeneralDiscussion/GeneralDiscussionPage'),
+  'GeneralDiscussionPage'
 );
-const VolunteerTeamsPage = lazy(() =>
-  import('./pages/VolunteerTeams/VolunteerTeamsPage').then((m) => ({
-    default: m.VolunteerTeamsPage,
-  }))
+const VolunteerTeamsPage = lazyPage(
+  () => import('./pages/VolunteerTeams/VolunteerTeamsPage'),
+  'VolunteerTeamsPage'
 );
-const CareersPage = lazy(() =>
-  import('./pages/Careers/CareersPage').then((m) => ({ default: m.CareersPage }))
+const CareersPage = lazyPage(() => import('./pages/Careers/CareersPage'), 'CareersPage');
+const DevelopmentPage = lazyPage(
+  () => import('./pages/Development/DevelopmentPage'),
+  'DevelopmentPage'
 );
-const DevelopmentPage = lazy(() =>
-  import('./pages/Development/DevelopmentPage').then((m) => ({
-    default: m.DevelopmentPage,
-  }))
+const InsuranceDiscussionPage = lazyPage(
+  () => import('./pages/InsuranceDiscussion/InsuranceDiscussionPage'),
+  'InsuranceDiscussionPage'
 );
-const InsuranceDiscussionPage = lazy(() =>
-  import('./pages/InsuranceDiscussion/InsuranceDiscussionPage').then((m) => ({
-    default: m.InsuranceDiscussionPage,
-  }))
+const EventsPage = lazyPage(() => import('./pages/Events/EventsPage'), 'EventsPage');
+const MembersDirectoryPage = lazyPage(
+  () => import('./pages/Profiles/MembersDirectoryPage'),
+  'MembersDirectoryPage'
 );
-const EventsPage = lazy(() =>
-  import('./pages/Events/EventsPage').then((m) => ({
-    default: m.EventsPage,
-  }))
+const PublicProfilePage = lazyPage(
+  () => import('./pages/Profiles/PublicProfilePage'),
+  'PublicProfilePage'
 );
-const MembersDirectoryPage = lazy(() =>
-  import('./pages/Profiles/MembersDirectoryPage').then((m) => ({
-    default: m.MembersDirectoryPage,
-  }))
+const EditProfilePage = lazyPage(
+  () => import('./pages/Profiles/EditProfilePage'),
+  'EditProfilePage'
 );
-const PublicProfilePage = lazy(() =>
-  import('./pages/Profiles/PublicProfilePage').then((m) => ({
-    default: m.PublicProfilePage,
-  }))
+const PostDetailPage = lazyPage(
+  () => import('./pages/Community/PostDetailPage'),
+  'PostDetailPage'
 );
-const EditProfilePage = lazy(() =>
-  import('./pages/Profiles/EditProfilePage').then((m) => ({
-    default: m.EditProfilePage,
-  }))
+const ModerationPage = lazyPage(
+  () => import('./pages/Community/ModerationPage'),
+  'ModerationPage'
 );
-const PostDetailPage = lazy(() =>
-  import('./pages/Community/PostDetailPage').then((m) => ({
-    default: m.PostDetailPage,
-  }))
+const NotificationsPage = lazyPage(
+  () => import('./pages/Notifications/NotificationsPage'),
+  'NotificationsPage'
 );
-const ModerationPage = lazy(() =>
-  import('./pages/Community/ModerationPage').then((m) => ({
-    default: m.ModerationPage,
-  }))
+const AdminDashboardPage = lazyPage(
+  () => import('./pages/Admin/AdminDashboardPage'),
+  'AdminDashboardPage'
 );
-const NotificationsPage = lazy(() =>
-  import('./pages/Notifications/NotificationsPage').then((m) => ({
-    default: m.NotificationsPage,
-  }))
+const LoginPage = lazyPage(
+  () => import('./features/authentication/LoginPage'),
+  'LoginPage'
 );
-const AdminDashboardPage = lazy(() =>
-  import('./pages/Admin/AdminDashboardPage').then((m) => ({
-    default: m.AdminDashboardPage,
-  }))
+const RegisterPage = lazyPage(
+  () => import('./features/authentication/RegisterPage'),
+  'RegisterPage'
 );
-const LoginPage = lazy(() =>
-  import('./features/authentication/LoginPage').then((m) => ({ default: m.LoginPage }))
+const VerifyEmailPage = lazyPage(
+  () => import('./features/authentication/VerifyEmailPage'),
+  'VerifyEmailPage'
 );
-const RegisterPage = lazy(() =>
-  import('./features/authentication/RegisterPage').then((m) => ({
-    default: m.RegisterPage,
-  }))
-);
-const VerifyEmailPage = lazy(() =>
-  import('./features/authentication/VerifyEmailPage').then((m) => ({
-    default: m.VerifyEmailPage,
-  }))
-);
-const ForgotPasswordPage = lazy(() =>
-  import('./features/authentication/ForgotPasswordPage').then((m) => ({
-    default: m.ForgotPasswordPage,
-  }))
+const ForgotPasswordPage = lazyPage(
+  () => import('./features/authentication/ForgotPasswordPage'),
+  'ForgotPasswordPage'
 );
 
 function RouteLoadingFallback() {
