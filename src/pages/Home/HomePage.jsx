@@ -18,7 +18,6 @@ import { NavIcon } from '../../components/navigation/NavIcon';
 import { Badge } from '../../components/shared/Badge';
 import { PostPreviewCard } from '../../components/posts/PostPreviewCard';
 import { PostFeedCard } from '../../components/posts/PostFeedCard';
-import { RoleAccessMatrix } from '../../components/profiles/RoleAccessMatrix';
 import { SAMPLE_POSTS } from '../../features/community/samplePosts';
 import { fetchLatestHomePosts } from '../../features/community/communityService';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -314,8 +313,6 @@ export function HomePage() {
                 ))
               : SAMPLE_POSTS.map((post) => <PostPreviewCard key={post.id} post={post} />)}
           </div>
-
-          <RoleAccessMatrix />
         </div>
       </section>
     </div>
